@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='gradient' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:%2300b3ff;stop-opacity:1' /><stop offset='100%' style='stop-color:%238c00ff;stop-opacity:1' /></linearGradient></defs><text x='50%' y='80%' font-size='90' fill='url(%23gradient)' font-family='Poppins, sans-serif' font-weight='900' text-anchor='middle'>N</text></svg>">
+    <link rel="stylesheet" href="../src/css/style.css">
+
+    <!-- icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <!-- Custom styles for the Feed Layout -->
+    <style>
+        body.dark-mode {
+            display: block; 
+            min-height: 100vh;
+            padding-top: 60px;
+        }
+
+        body.dark-mode::before {
+            display: none;
+        }
+
+        /* --- HEADER (Top Navigation) --- */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: rgba(0, 0, 0, 0.9);
+            border-bottom: 1px solid rgba(0, 179, 255, 0.3);
+            box-shadow: 0 4px 10px rgba(0, 179, 255, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0px; 
+        }
+        
+        .header .logo {
+            font-size: 1.5rem;
+            color: #00b3ff;
+            text-shadow: 0 0 5px #00b3ff;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif; 
+        }
+
+        .header .search-bar {
+            margin-left: auto;
+        }
+
+        .header .search-bar input {
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 179, 255, 0.3);
+            background-color: #0d0d0d;
+            color: #e5e5e5;
+            width: 300px;
+        }
+
+        .header .user-info {
+            display: none;
+        }
+
+        
+        /* --- MAIN LAYOUT GRID --- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr; /* Sidebar | Feed | Suggestions */
+            max-width: 1200px;
+            margin: 20px auto;
+            gap: 20px;
+            padding: 0 20px;
+            
+            
+        }
+
+        
+        /* Mobile adjustment: stack columns */
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr; 
+                padding-top: 20px;
+            }
+            .sidebar, .suggestions {
+                display: none; 
+            }
+        }
+        
+        /* --- General Card Styling for all sections --- */
+        .card {
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 179, 255, 0.1);
+            box-shadow: 0 0 5px rgba(0, 179, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: #00b3ff;
+            border-bottom: 1px solid rgba(0, 179, 255, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        /* --- SIDEBAR (Navigation) --- */
+        .sidebar a {
+            display: block;
+            color: #b3b3b3;
+            text-decoration: none;
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .sidebar a:hover {
+            background-color: rgba(0, 179, 255, 0.1);
+            color: #fff;
+        }
+        .sidebar a i {
+            margin-right: 10px;
+            color: #00b3ff;
+        }
+        .sidebar .signout-link {
+            color: #ff4d4d;
+            margin-top: 15px;
+            border-top: 1px solid rgba(255, 225, 255, 0.1); /* Added border-top for separation */
+            padding-top: 10px;
+        }
+        .sidebar .signout-link:hover {
+            background-color: rgba(255, 77, 77, 0.1);
+            color: #ff7f7f;
+        }
+        .sidebar .signout-link i {
+            color: #ff4d4d;
+        }
+
+        /* --- MAIN FEED CONTENT --- */
+        .post-card {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-left: 3px solid #00b3ff; 
+            box-shadow: 0 0 15px rgba(0, 179, 255, 0.1);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .post-header .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #8c00ff; 
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .post-header .username {
+            font-weight: 700;
+            color: #fff;
+        }
+        .post-header .timestamp {
+            font-size: 0.8rem;
+            color: #666;
+            margin-left: 10px;
+        }
+
+        .post-content {
+            font-size: 1rem;
+            color: #e5e5e5;
+            line-height: 1.5;
+        }
+
+        .post-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .post-actions button {
+            background: none;
+            border: none;
+            color: #00b3ff;
+            cursor: pointer;
+            transition: color 0.3s, text-shadow 0.3s;
+            font-size: 1rem;
+        }
+        .post-actions button:hover {
+            color: #fff;
+            text-shadow: 0 0 5px #00b3ff;
+        }
+        .post-actions button i {
+            margin-right: 5px;
+        }
+
+        /* --- SUGGESTIONS SIDEBAR --- */
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed rgba(0, 179, 255, 0.1);
+        }
+        .suggestion-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .suggestion-item .avatar {
+            width: 30px;
+            height: 30px;
+            background-color: #00b3ff;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .suggestion-item .name {
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        .suggestion-item .follow-btn {
+            margin-left: auto;
+            background: #8c00ff; 
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .suggestion-item .follow-btn:hover {
+            background: #6a00c8;
+        }
+
+        /* --- THREAT MONITOR STYLES --- */
+        /* ATOMIZATION STATUS BAR */
+        .status-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: rgba(255, 77, 77, 0.1); 
+            border: 1px solid #ff4d4d;
+        }
+
+        .status-bar-container {
+            height: 25px;
+            background-color: #333;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+            box-shadow: 0 0 10px rgba(255, 77, 77, 0.4);
+        }
+
+        .status-bar {
+            height: 100%;
+            background: linear-gradient(to right, #4CAF50, #FFC107, #ff4d4d);
+            transition: width 0.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            font-weight: bold;
+            color: white;
+            padding-right: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* INFRACTION TABLE */
+        .infraction-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: rgba(0, 0, 0, 0.4); 
+        }
+
+        .infraction-table th, .infraction-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 179, 255, 0.1);
+        }
+
+        .infraction-table th {
+            background-color: rgba(0, 179, 255, 0.1);
+            color: #00b3ff;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .infraction-table tr:hover {
+            background-color: rgba(255, 77, 77, 0.05); /
+        }
+
+        .reason-cell {
+            color: #ff4d4d;
+            font-weight: 700;
+        }
+
+        /* --- POST PREVIEW FIX: Allows text to wrap --- */
+        .post-preview {
+            font-style: italic;
+            color: #e5e5e5;
+            font-size: 0.9rem;
+            white-space: normal;
+            display: block;
+            overflow-wrap: break-word; /
+        }
+
+        /* SECURITY GUIDELINES LIST */
+        .guidelines ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .guidelines li {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid #00b3ff;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+
+        .guidelines li i {
+            color: #00b3ff;
+            margin-right: 10px;
+        }
+
+        .guidelines li strong {
+            color: #fff;
+        }
+
+
+        .appeal-btn {
+            background-color: #8c00ff;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .appeal-btn:hover {
+            background-color: #6a00c8;
+        }
+
+        .threat-monitor {
+            height: calc(100vh - 80px); 
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .threat-monitor::-webkit-scrollbar {
+            width: 8px;
+        }
+        .threat-monitor::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 179, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        .threat-monitor::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+ 
+        .table-container {
+          width: 100%;
+          overflow-x: hidden; 
+          overflow-y: auto;
+          padding: 0.5rem;
+          box-sizing: border-box;
+        }
+
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          table-layout: fixed; 
+          word-wrap: break-word; 
+        }
+
+        td, th {
+          white-space: normal;
+          overflow-wrap: break-word;
+          text-align: left;
+          padding: 8px 10px;
+        }
+
+        th {
+          background-color: #02202e;
+          color: #00b7ff;
+          font-weight: 600;
+        }
+
+        tr {
+          border-bottom: 1px solid #111;
+        }
+
+        .infraction-table th:nth-child(1), .infraction-table td:nth-child(1) { width: 10%; } /* Date */
+        .infraction-table th:nth-child(2), .infraction-table td:nth-child(2) { width: 32%; } /* Post Preview */
+        .infraction-table th:nth-child(3), .infraction-table td:nth-child(3) { width: 20%; } /* Violation Type */
+        .infraction-table th:nth-child(4), .infraction-table td:nth-child(4) { width: 23%; } /* Consequence */
+        .infraction-table th:nth-child(5), .infraction-table td:nth-child(5) { width: 15%; } /* Action */
+
+        .violation-legend {
+          list-style: none;
+          padding: 0;
+          margin: 10px 0 0 0;
+        }
+
+        .violation-legend li {
+          margin-bottom: 8px;
+        }
+
+        .violation-tag {
+          display: inline-block;
+          padding: 6px 10px;
+          border-radius: 8px;
+          font-size: 0.85rem;
+          font-weight: 600;
+          color: #fff;
+        }
+
+        .violation-tag.brainrot {
+          background-color: #ff4d4d; /* red tone for spam */
+        }
+
+        .violation-tag.noise {
+         background-color: #ff884d; /* orange for irrelevant noise */
+        }
+
+        .violation-tag.repetitive {
+          background-color: #ffcc00; /* yellow for repetitive content */
+          color: #000;
+        }
+
+        .violation-tag.misinformation {
+          background-color: #00b3ff; /* cyan for misinformation */
+        }
+
+        .violation-tag.toxic {
+          background-color: #b300ff; /* purple for toxic/harmful */
+        }
+
+
+    </style>
+</head>
+<body class="dark-mode">
+    
+    <!-- 1. FIXED HEADER -->
+    <header class="header">
+        <div class="logo">NEXUS</div>
+        <div class="search-bar">
+            <input type="text" placeholder="Search the Quantum Stream...">
+        </div>
+        
+        <!-- .user-info is now display: none; in CSS -->
+        <div class="user-info"></div> 
+    </header>
+
+    <!-- 2. MAIN LAYOUT CONTAINER -->
+    <div class="main-grid">
+        
+        <!-- COLUMN 1: SIDEBAR NAVIGATION (UPDATED) -->
+        <aside class="sidebar">
+            <div class="card">
+                <h3>Navigation</h3>
+                <a href="feed.html"><i class="fas fa-home"></i> Home</a>
+                <a href="profile.html"><i class="fas fa-user-circle"></i> Profile</a>
+                <a href="communities.html"><i class="fas fa-users"></i> Communities</a>
+                <a href="threat.html"><i class="fas fa-exclamation-triangle"></i> Threat</a>
+
+                <!-- New Sign Out link -->
+                <a href="login.html" class="signout-link"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+            </div>
+            
+          
+        </aside>
+
+        <main class="threat-monitor">
+            <h1><i class="fas fa-exclamation-triangle" style="color: #ff4d4d; margin-right: 10px;"></i> Compliance Log & Threat Status</h1>
+            <p style="color: #ccc; margin-bottom: 20px;">
+                This panel displays content infractions and your current **Atomization Status**. Posts detected as 'Brainrot' are subject to immediate disintegration.
+            </p>
+
+            <!-- Atomization Status Card -->
+            <div class="card status-header">
+                <h3 style="border-bottom: none; margin-bottom: 0; color: #ff4d4d;">Atomization Status: 20% Threat Level</h3>
+                <div class="status-bar-container">
+                    <div class="status-bar" style="width: 20%;">
+                        <span>20%</span>
+                    </div>
+                </div>
+                <p style="font-size: 0.8rem; color: #ff4d4d; margin-top: 10px;">
+                    **Warning:** Accumulating a higher threat level will result in reduced post visibility and a temporary account quarantine.
+                </p>
+            </div>
+            
+            
+            <!-- SECTION 1: INFRACTIONS LOG (Threat Alerts/Logs) -->
+            <div class="card">
+  <h3>Recent Infractions (Disintegrated Posts)</h3>
+
+  <div class="table-container">
+    <table class="infraction-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Post Preview</th>
+          <th>Violation Type</th>
+          <th>Consequence</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr>
+          <td>2025-10-18</td>
+          <td>
+            <span class="post-preview" title="Day 57 of breathing air 💀">
+              "Day 57 of breathing air 💀"
+            </span>
+          </td>
+          <td class="reason-cell">Brainrot - Low-Effort / Nonsensical Post</td>
+          <td>Post Disintegrated</td>
+          <td><button class="appeal-btn">Appeal</button></td>
+        </tr>
+
+        <tr>
+          <td>2025-10-16</td>
+          <td>
+            <span class="post-preview" title="POV: you just scrolled past without liking 😡">
+              "POV: you just scrolled past without liking 😡"
+            </span>
+          </td>
+          <td class="reason-cell">Engagement Bait</td>
+          <td>Visibility Reduced (48hrs)</td>
+          <td><button class="appeal-btn">Appeal</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+            
+            <!-- SECTION 2: SECURITY GUIDELINES (Instructions) -->
+            <div class="card guidelines">
+                <h3><i class="fas fa-shield-alt" style="color: #00b3ff; margin-right: 5px;"></i> Compliance & Security Guidelines</h3>
+                <p style="color: #ccc; margin-bottom: 15px;">
+                    To maintain the signal-to-noise ratio on Nexus, please adhere to these guidelines to avoid raising your Atomization Status:
+                </p>
+                <ul>
+                    <li><i class="fas fa-lightbulb"></i> <strong>Add Value:</strong> Ensure your post introduces new context, substantive thought, or clear communication.</li>
+                    <li><i class="fas fa-ban"></i> <strong>Avoid Redundancy:</strong> Do not post the same content multiple times or repeatedly use generic/meaningless phrases.</li>
+                    <li><i class="fas fa-robot"></i> <strong>No Bot Activity:</strong> Automated posting or engagement is strictly prohibited and leads to immediate atomization.</li>
+                    <li><i class="fas fa-lock"></i> <strong>Protect Data:</strong> Never share personal account information, tokens, or private credentials in public posts.</li>
+                </ul>
+            </div>
+
+            <!-- Appeals Info Card -->
+            <div class="card" style="margin-top: 20px;">
+                <h3>Appeals Process</h3>
+                <p style="color: #ccc;">
+                    If you believe an infraction was applied in error, you may file an appeal. The Nexus Compliance AI will re-evaluate the post's atomization risk within 48 hours. Excessive false appeals will also increase your threat level.
+                </p>
+                <div style="text-align: right; margin-top: 15px;">
+                    <button style="background: #8c00ff; 
+                                   color: #fff; 
+                                   border: none; 
+                                   padding: 8px 20px; 
+                                   border-radius: 5px; 
+                                   cursor: pointer; 
+                                   transition: background-color 0.3s; 
+                                   font-family: 'Poppins', sans-serif;"
+                                   onmouseover="this.style.background='#6a00c8'" 
+                                   onmouseout="this.style.background='#8c00ff'">
+                        <i class="fas fa-gavel" style="margin-right: 5px;"></i> File New Appeal
+                    </button>
+                </div>
+            </div>
+        </main>
+
+
+        <!-- COLUMN 3: SUGGESTIONS / WIDGETS -->
+        <aside class="suggestions">
+            <div class="card">
+                <h3>Follow Suggestions</h3>
+                <div class="suggestion-list">
+                    <div class="suggestion-item">
+                        <div class="avatar"></div>
+                        <div class="name">Amiel103</div>
+                        <button class="follow-btn">Follow</button>
+                    </div>
+                    <div class="suggestion-item">
+                        <div class="avatar"></div>
+                        <div class="name">anne2663</div>
+                        <button class="follow-btn">Follow</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Trending Topics</h3>
+                <a href="#" style="display: block; color: #00b3ff; margin-bottom: 5px;">#Webdev (1.2K Posts)</a>
+               </div>
+
+               <div class="card">
+                 <h3>Violation Type</h3>
+                 <ul class="violation-legend">
+                   <li><span class="violation-tag brainrot">Brainrot - Low-Effort Spam</span></li>
+                   <li><span class="violation-tag noise">Irrelevant Noise</span></li>
+                   <li><span class="violation-tag repetitive">Repetitive Content</span></li>
+                   <li><span class="violation-tag misinformation">Misinformation / Fake Claim</span></li>
+                   <li><span class="violation-tag toxic">Toxic / Harmful Language</span></li>
+                 </ul>
+               </div>
+        </aside>
+    </div>
+</body>
+</html>

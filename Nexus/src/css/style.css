@@ -1,0 +1,149 @@
+/* Dark mode background setup */
+body.dark-mode {
+    background-color: #000000; 
+    background-image: 
+        radial-gradient(circle at center, rgba(0, 179, 255, 0.05) 0%, rgba(0, 0, 0, 1) 60%), 
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.01) 0, rgba(255, 255, 255, 0.01) 1px, transparent 1px, transparent 50px);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #e5e5e5;
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    position: relative; 
+    overflow: hidden; 
+}
+
+/* Neon glow border animation */
+@keyframes neon-pulse {
+    0% {
+        transform: translate(-55%, -55%) rotate(0deg) scale(1);
+        opacity: 0.5;
+        box-shadow: 0 0 10px #00b3ff;
+    }
+    33% {
+        transform: translate(-45%, -45%) rotate(120deg) scale(1.05);
+        opacity: 0.7;
+        box-shadow: 0 0 25px #00b3ff, 0 0 50px rgba(0, 179, 255, 0.2);
+    }
+    66% {
+        transform: translate(-52%, -48%) rotate(240deg) scale(0.95);
+        opacity: 0.6;
+        box-shadow: 0 0 15px #00b3ff;
+    }
+    100% {
+        transform: translate(-55%, -55%) rotate(360deg) scale(1);
+        opacity: 0.5;
+        box-shadow: 0 0 10px #00b3ff;
+    }
+}
+
+/* Animated border circle */
+body.dark-mode::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 150vw; 
+    height: 150vh; 
+    border: 5px solid rgba(0, 179, 255, 0.1); 
+    border-radius: 50%; 
+    transform: translate(-55%, -55%); 
+    animation: neon-pulse 45s linear infinite; 
+    pointer-events: none; 
+    z-index: -1; 
+}
+
+/* Center all landing page elements */
+.landing-container {
+    text-align: center;
+    transform: translateY(-20px); 
+    z-index: 10; 
+    position: relative; 
+}
+
+/* Welcome text above logo */
+.welcome-text {
+    font-size: 2.5rem; 
+    line-height: 1; 
+    color: #00b3ff;
+    text-shadow: 0 0 10px #00b3ff, 0 0 25px #0077b6;
+    margin-bottom: -50px;
+    letter-spacing: 2px;
+    font-weight: 500;
+    opacity: 0.95;
+    text-align: center;
+}
+
+/* Main app title */
+.app-title {
+    font-size: 7rem; 
+    letter-spacing: 10px; 
+    color: #00b3ff;
+    text-shadow: 0 0 2px #00b3ff, 0 0 10px #00b3ff, 0 0 30px #0077b6;
+    margin-top: 20px; 
+    margin-bottom: 0; 
+    font-weight: 700;
+}
+
+/* Tagline text */
+.tagline {
+    font-size: 1.2rem;
+    margin-top: 10px; 
+    margin-bottom: 40px;
+    color: #b3b3b3;
+}
+
+/* Button container */
+.button-group {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+/* Button styles */
+.btn {
+    text-decoration: none;
+    padding: 12px 30px; 
+    border-radius: 30px;
+    background: #00b3ff;
+    color: #0d0d0d; 
+    font-weight: 600;
+    transition: 0.3s;
+    border: 2px solid transparent; 
+}
+
+.btn:hover {
+    background: #0088cc;
+    box-shadow: 0 0 15px #00b3ff;
+}
+
+/* Secondary button */
+.btn.secondary {
+    background: transparent;
+    border: 2px solid #00b3ff;
+    color: #00b3ff;
+}
+
+.btn.secondary:hover {
+    background: rgba(0, 179, 255, 0.1);
+    color: #fff;
+    box-shadow: 0 0 15px #00b3ff;
+}
+
+/* Footer text */
+footer {
+    position: absolute;
+    bottom: 10px;
+    font-size: 0.9rem;
+    color: #666;
+    z-index: 10; 
+}
+

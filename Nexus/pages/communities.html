@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='gradient' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:%2300b3ff;stop-opacity:1' /><stop offset='100%' style='stop-color:%238c00ff;stop-opacity:1' /></linearGradient></defs><text x='50%' y='80%' font-size='90' fill='url(%23gradient)' font-family='Poppins, sans-serif' font-weight='900' text-anchor='middle'>N</text></svg>">    <!-- Shared CSS for consistency (goes up one level to access src/) -->
+    <link rel="stylesheet" href="../src/css/style.css">
+
+    <!-- icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        body.dark-mode {
+            display: block; 
+            min-height: 100vh;
+            padding-top: 60px; 
+        }
+        
+        body.dark-mode::before {
+            display: none;
+        }
+
+        /* --- HEADER (Top Navigation) --- */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: rgba(0, 0, 0, 0.9);
+            border-bottom: 1px solid rgba(0, 179, 255, 0.3);
+            box-shadow: 0 4px 10px rgba(0, 179, 255, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0px; 
+        }
+        
+        .header .logo {
+            font-size: 1.5rem;
+            color: #00b3ff;
+            text-shadow: 0 0 5px #00b3ff;
+            font-weight: 900;
+            font-family: 'Poppins', sans-serif; 
+        }
+
+        .header .search-bar {
+            margin-left: auto;
+        }
+
+        .header .search-bar input {
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 179, 255, 0.3);
+            background-color: #0d0d0d;
+            color: #e5e5e5;
+            width: 300px;
+        }
+
+        .header .user-info {
+            display: none;
+        }
+
+        /* --- MAIN LAYOUT GRID --- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr; /* Sidebar | Main Content | Suggestions */
+            max-width: 1200px;
+            margin: 20px auto;
+            gap: 20px;
+            padding: 0 20px;
+        }
+        
+        /* Mobile adjustment: stack columns */
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr; 
+                padding-top: 20px;
+            }
+            .sidebar, .suggestions {
+                display: none; 
+            }
+        }
+        
+        /* --- General Card Styling for all sections --- */
+        .card {
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 179, 255, 0.1);
+            box-shadow: 0 0 5px rgba(0, 179, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: #00b3ff;
+            border-bottom: 1px solid rgba(0, 179, 255, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        /* --- SIDEBAR (Navigation) --- */
+        .sidebar a {
+            display: block;
+            color: #b3b3b3;
+            text-decoration: none;
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: rgba(0, 179, 255, 0.1);
+            color: #fff;
+        }
+        .sidebar a i {
+            margin-right: 10px;
+            color: #00b3ff;
+        }
+
+        .sidebar .signout-link {
+            color: #ff4d4d;
+            margin-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1); 
+            padding-top: 10px;
+        }
+
+        .sidebar .signout-link:hover {
+            background-color: rgba(255, 77, 77, 0.1);
+            color: #ff7f7f;
+        }
+
+        .sidebar .signout-link i {
+            color: #ff4d4d;
+        }
+
+        /* --- COMMUNITIES SPECIFIC STYLES --- */
+        .community-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: rgba(0, 179, 255, 0.05);
+            border-left: 3px solid #00b3ff;
+            transition: background-color 0.3s;
+        }
+        .community-item:hover {
+            background-color: rgba(0, 179, 255, 0.1);
+        }
+        .community-icon {
+            font-size: 2rem;
+            color: #8c00ff;
+            margin-right: 15px;
+        }
+        .community-details {
+            flex-grow: 1;
+        }
+        .community-name {
+            font-size: 1.1rem;
+            color: #fff;
+            font-weight: 600;
+        }
+        .community-stats {
+            font-size: 0.8rem;
+            color: #b3b3b3;
+        }
+        .join-btn {
+            background: #8c00ff;
+            color: #fff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .join-btn:hover {
+            background: #6a00c8;
+        }
+
+        /* --- SUGGESTIONS SIDEBAR (Copied from feed.html) --- */
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed rgba(0, 179, 255, 0.1);
+        }
+        .suggestion-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .suggestion-item .avatar {
+            width: 30px;
+            height: 30px;
+            background-color: #00b3ff;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .suggestion-item .name {
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        .suggestion-item .follow-btn {
+            margin-left: auto;
+            background: #8c00ff; 
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .suggestion-item .follow-btn:hover {
+            background: #6a00c8;
+        }
+
+    </style>
+</head>
+<body class="dark-mode">
+    
+    <!-- 1. FIXED HEADER -->
+    <header class="header">
+        <div class="logo">NEXUS</div>
+        <div class="search-bar">
+            <input type="text" placeholder="Search the Quantum Stream...">
+        </div>
+        <div class="user-info"></div> 
+    </header>
+
+    <!-- 2. MAIN LAYOUT CONTAINER -->
+    <div class="main-grid">
+        
+        <!-- COLUMN 1: SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="card">
+                <h3>Navigation</h3>
+                <a href="feed.html"><i class="fas fa-home"></i> Home</a>
+                <a href="profile.html"><i class="fas fa-user-circle"></i> Profile</a>
+                <a href="communities.html" class="active"><i class="fas fa-users"></i> Communities</a>
+                <a href="threat.html"><i class="fas fa-exclamation-triangle"></i> Threat</a>
+                
+                <a href="../pages/login.html" class="signout-link"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+            </div>
+        </aside>
+
+        <!-- COLUMN 2: MAIN COMMUNITIES CONTENT -->
+        <main class="feed">
+            <h2 style="color: #00b3ff; margin-bottom: 20px;">Explore Nexus Communities</h2>
+
+            <div class="card">
+                <h3>Recommended for You</h3>
+                <div class="community-item">
+                    <div class="community-icon"><i class="fas fa-code"></i></div>
+                    <div class="community-details">
+                        <div class="community-name">QuantumDevs</div>
+                        <div class="community-stats">12K Members | Discussing next-gen coding.</div>
+                    </div>
+                    <button class="join-btn">Join</button>
+                </div>
+                <div class="community-item">
+                    <div class="community-icon"><i class="fas fa-palette"></i></div>
+                    <div class="community-details">
+                        <div class="community-name">NeonArtistry</div>
+                        <div class="community-stats">5.8K Members | Visual design and cyberpunk themes.</div>
+                    </div>
+                    <button class="join-btn">Join</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Your Joined Communities</h3>
+                <div class="community-item" style="border-left-color: #8c00ff;">
+                    <div class="community-icon" style="color: #00b3ff;"><i class="fas fa-gamepad"></i></div>
+                    <div class="community-details">
+                        <div class="community-name">RetroHacks</div>
+                        <div class="community-stats">900 Members | Vintage technology and emulation.</div>
+                    </div>
+                    <button class="join-btn" style="background: #00b3ff;">Leave</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- COLUMN 3: SUGGESTIONS / WIDGETS -->
+        <aside class="suggestions">
+            <div class="card">
+                <h3>Follow Suggestions</h3>
+                <div class="suggestion-list">
+                    <div class="suggestion-item">
+                        <div class="avatar"></div>
+                        <div class="name">Amiel103</div>
+                        <button class="follow-btn">Follow</button>
+                    </div>
+                    <div class="suggestion-item">
+                        <div class="avatar"></div>
+                        <div class="name">anne2663</div>
+                        <button class="follow-btn">Follow</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Trending Topics</h3>
+                <a href="#" style="display: block; color: #00b3ff; margin-bottom: 5px;">#Webdev (1.2K Posts)</a>
+            </div>
+        </aside>
+
+    </div>
+</body>
+</html>
